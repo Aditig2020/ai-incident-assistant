@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+      - run: helm lint charts/incident-assistant
+      - name: Validate rendered manifests
+        run: |
+          helm template ia charts/incident-assistant -n incident-assistant -f charts/incident-assistant/values-local.yaml \
+            | kubeconform -strict -summary -schema-location default \
+              -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image builds and starts
+        run: |
+          docker build -t ia:ci .
+          docker run -d --name ia -p 8000:8000 --read-only --tmpfs /tmp --tmpfs /data:uid=10001 ia:ci
+          for i in $(seq 1 20); do curl -sf localhost:8000/healthz && break; sleep 1; done
+          curl -sf localhost:8000/healthz
+          curl -sf -X POST localhost:8000/alertmanager -H 'Content-Type: application/json' -d '{
+            "version":"4","status":"firing","alerts":[{"status":"firing","labels":{"alertname":"Smoke","namespace":"saveaahar"},
+            "annotations":{"summary":"smoke test"},"startsAt":"2026-01-01T00:00:00Z","fingerprint":"smoke"}]}'
+          for i in $(seq 1 30); do
+            src=$(curl -sf localhost:8000/api/incidents | jq -r '.incidents[0].analysis_source // empty')
+            [ -n "$src" ] && break; sleep 2
+          done
+          echo "explained by: $src"
+          [ "$src" = "rules" ]
+          docker logs ia

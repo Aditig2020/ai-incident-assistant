@@ -1,0 +1,31 @@
+image:
+  # ghcr.io/<github-owner>/ai-incident-assistant. Argo CD sets it from the repo owner.
+  repository: ghcr.io/example/ai-incident-assistant
+  tag: latest
+  pullPolicy: IfNotPresent
+
+# Namespaces the assistant may read pods, logs and events from (read-only).
+watchNamespaces: [saveaahar]
+
+prometheusUrl: http://kps-prometheus.monitoring.svc:9090
+# Ollama on your Mac, reached from inside kind through Docker Desktop.
+ollama:
+  url: http://host.docker.internal:11434
+  model: llama3.2:3b
+  timeoutSeconds: 90
+extraContextUrls: http://saveaahar-api.saveaahar.svc:8080/version
+
+# Secret with keys bot-token and chat-id. You create it yourself (see docs/setup-mac.md).
+# The assistant runs without it and still shows incidents on its page.
+telegramSecret: telegram
+
+persistence:
+  enabled: true
+  size: 256Mi
+
+serviceMonitor:
+  enabled: true
+
+resources:
+  requests: { cpu: 20m, memory: 64Mi }
+  limits: { memory: 256Mi }
