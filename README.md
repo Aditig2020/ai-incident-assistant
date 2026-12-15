@@ -2,8 +2,8 @@
 
 When an alert fires, this service gathers the evidence and explains in plain language what is wrong,
 the likely cause and the first thing to try. It runs inside the cluster, next to
-[SaveAahar](https://github.com/OWNER/saveaahar), on the
-[k8s-gitops-platform](https://github.com/OWNER/k8s-gitops-platform).
+[SaveAahar](https://github.com/Aditig2020/saveaahar), on the
+[k8s-gitops-platform](https://github.com/Aditig2020/k8s-gitops-platform).
 
 ```mermaid
 sequenceDiagram
