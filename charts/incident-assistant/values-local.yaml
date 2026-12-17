@@ -1,3 +1,3 @@
 # Local kind cluster. CI updates image.tag after every build of main.
 image:
-  tag: sha-32c991c
+  tag: sha-5d88601
