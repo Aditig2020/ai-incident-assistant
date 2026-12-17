@@ -37,6 +37,9 @@ jobs:
           helm template ia charts/incident-assistant -n incident-assistant -f charts/incident-assistant/values-local.yaml \
             | kubeconform -strict -summary -schema-location default \
               -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+          helm template ia charts/incident-assistant -n incident-assistant --set ingress.enabled=true --set ingress.host=incidents.example.com \
+            | kubeconform -strict -summary -schema-location default \
+              -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 
   image:
     runs-on: ubuntu-latest

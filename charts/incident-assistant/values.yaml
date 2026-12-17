@@ -29,3 +29,12 @@ serviceMonitor:
 resources:
   requests: { cpu: 20m, memory: 64Mi }
   limits: { memory: 256Mi }
+
+# Optional public, read-only incidents page (the page and /api/incidents only).
+ingress:
+  enabled: false
+  className: traefik
+  host: ""
+  annotations: {}
+  tls: true
+  tlsSecretName: incident-assistant-tls

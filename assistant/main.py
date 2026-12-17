@@ -162,7 +162,8 @@ article.resolved{{border-left-color:#9ef0c0;opacity:.8}} .badge{{font-size:12px;
 article.resolved .badge{{color:#9ef0c0}} pre{{white-space:pre-wrap;background:#0b0d0c;border:1px solid #26302b;border-radius:8px;padding:10px;font-size:13px}}
 summary{{cursor:pointer;color:#8a9a90}}
 </style></head><body><main><h1>Incidents</h1>
-<p class="muted">Alerts from Prometheus, explained by a local AI model from the cluster's own evidence. Refreshes every 15 seconds.</p>
+<p class="muted">Alerts from Prometheus, explained from the cluster's own evidence by a local AI model,
+or by built-in rules when no model is running. Refreshes every 15 seconds.</p>
 {body}</main></body></html>"""
 
 
